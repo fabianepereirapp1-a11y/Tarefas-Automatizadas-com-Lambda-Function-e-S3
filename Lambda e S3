@@ -1,0 +1,47 @@
+Tarefas Automatizadas com Lambda Function e S3
+hands on 
+upload do arquivo CSV ou Json no bucket S3
+evento S3 dispara uma Lambda Function em Pyton
+Lambda processa o conteúdo do arquivo e grava os dados em uma tabela DynamonDB
+uma segunda função Lambda consulta a tabela de dados 
+Local Stack
+ferramenta de desenvolvimento que fornece uma simulação leve e totalmente funcional dos serviços da AWS diretamente na sua máquina local.
+Emulação de APIs: O LocalStack imita as APIs (Interfaces de Programação de Aplicação) dos serviços AWS. Quando sua aplicação ou ferramenta (como AWS CLI, AWS SDK, Terraform, ou CloudFormation) tenta se comunicar com um serviço AWS, o LocalStack intercepta essa requisição e a processa localmente.
+Containerização (Geralmente): Na maioria das vezes, o LocalStack é executado como um ou mais contêineres Docker na sua máquina. Isso garante um ambiente isolado e fácil de configurar.
+Endpoint Local: Para usá-lo, você simplesmente configura suas ferramentas para apontar para um endpoint local (ex: http://localhost:4566) em vez do endpoint oficial da AWS.
+
+
+Seção,Conteúdo
+"AWS Automation Lab: IaC, IAM e Serverless Refactors"
+Descrição,"Repositório de demonstração focado em Infraestrutura como Código (IaC) e fluxos de trabalho de automação serverless na AWS, utilizando Lambda e S3."
+Tópicos Abordados,"IAM (Grupos, Policies), CodeDeploy, DynamoDB, Lambda Functions, S3, Infraestrutura Automatizada (CloudFormation/Terraform)."
+
+Arquivo,Descrição,Conceitos-Chave
+cloudformation.yaml,Template principal que define a infraestrutura.,"IAM Policies: Define as permissões mínimas (Least Privilege) para a Lambda e o S3. 
+ S3 Bucket: O bucket de entrada (InputBucket) que irá disparar o processo. 
+ Lambda Function: A função que será executada quando um arquivo for colocado no S3. 
+ DynamoDB Table: A tabela para armazenar metadados dos arquivos processados."
+Arquivo,Descrição,Conceitos-Chave
+refactor_processor.py,(Exemplo em Python) Função Lambda que será acionada pelo evento S3.,"Trigger S3: Configurar a Lambda para ser executada em s3:ObjectCreated. 
+ SDK (Boto3): Usar o AWS SDK para ler o objeto do S3 e gravar metadados no DynamoDB. 
+ Processamento: Lógica para transformar/processar o arquivo (o ""refator"" automatizado)."
+
+Arquivo,Descrição,Conceitos-Chave
+lambda_execution_role.json,Política que concede à Lambda apenas as permissões necessárias para ler o S3 e escrever no DynamoDB.,"Action: s3:GetObject, dynamodb:PutItem. 
+ Resource: ARN específico do bucket e da tabela."
+code_deploy_policy.json,Política de exemplo para um usuário ou Role que precisa executar implantações via CodeDeploy.,"Action: codedeploy:*, s3:GetObject (para buscar o código)."
+
+Arquivo,Descrição,Conceitos-Chave
+buildspec.yml,Arquivo usado pelo AWS CodeBuild para preparar o código e o artefato de deploy.,CodeDeploy/CodeBuild: Automatiza a construção e empacotamento.
+appspec.yml,Arquivo de especificações usado pelo CodeDeploy (se a Lambda fosse uma instância EC2).,CodeDeploy: Define como o código deve ser instalado nas instâncias alvo.
+Lambda Function:
+
+Baixa o arquivo do S3.
+
+Executa a lógica de "refator automatizado" (ex: validação de formato, enriquecimento de dados, etc.).
+
+Grava o resultado processado em um S3 Output Bucket diferente.
+
+Registra o status da operação no DynamoDB (incluindo o caminho do arquivo e o timestamp do processamento).
+
+processo é totalmente serverless, sem a necessidade de gerenciar servidores.
